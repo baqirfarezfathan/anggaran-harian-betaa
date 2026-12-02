@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aplikasi Keuangan Harian</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+      --muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--primary);
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px 24px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+    }
+
+    .reset-info {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .summary-card {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .summary-card span {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .summary-card strong {
+      font-size: 1.35rem;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .text-success { color: var(--success); }
+    .text-danger { color: var(--danger); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--primary);
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      padding: 22px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toolbar label {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    input[type="date"],
+    input[type="month"],
+    input[type="number"],
+    select {
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    .monthly-budget-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .monthly-budget-box .input-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .item-field {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .item-field label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #334155;
+      text-transform: capitalize;
+    }
+
+    .item-field input {
+      width: 100%;
+    }
+
+    .actions {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 9px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--primary);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--success);
+      min-height: 20px;
+    }
+
+    .recap-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .recap-box {
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .recap-box span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .recap-box strong {
+      display: block;
+      font-size: 1.2rem;
+      margin-top: 4px;
+    }
+
+    .chart-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      max-width: 720px;
+      margin: 0 auto 24px;
+      height: 360px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+    }
+
+    td.num, th.num {
+      text-align: right;
+    }
+
+    .history-list {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .history-chip {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .history-chip button {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Aplikasi Keuangan Harian</h1>
+        <p style="font-size: 0.85rem; color: #cbd5e1;">Penyimpanan lokal otomatis selama 10 tahun</p>
+      </div>
+      <div class="reset-info">Auto-reset uang bulanan: Tiap tanggal 1 pukul 00:01</div>
+    </header>
+
+    <section class="summary-grid">
+      <div class="summary-card">
+        <span>Uang Bulanan (Bulan Aktif)</span>
+        <strong id="top-budget" class="text-success">Rp 0</strong>
+      </div>
+      <div class="summary-card">
+        <span>Total Pengeluaran Bulan Ini</span>
+        <strong id="top-expense" class="text-danger">Rp 0</strong>
+      </div>
+      <div class="summary-card">
+        <span>Sisa Saldo Bulan Ini</span>
+        <strong id="top-balance">Rp 0</strong>
+      </div>
+      <div class="summary-card">
+        <span>Pengeluaran Tanggal Dipilih</span>
+        <strong id="top-daily">Rp 0</strong>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="harian">Menu Per Tanggal</button>
+      <button class="tab-btn" data-tab="rekapan">Rekapan Per Bulan & Grafik</button>
+      <button class="tab-btn" data-tab="arsip">Arsip Tanggal (10 Tahun)</button>
+    </div>
+
+    <!-- PANEL 1: PER TANGGAL -->
+    <section id="panel-harian" class="panel active">
+      <div class="toolbar">
+        <label for="selected-date">Pilih Tanggal:</label>
+        <input type="date" id="selected-date" />
+        <button type="button" class="btn btn-secondary" id="btn-today">Hari Ini</button>
+      </div>
+
+      <div class="monthly-budget-box">
+        <div>
+          <strong id="budget-month-label">Uang Bulanan</strong>
+          <div style="font-size: 0.82rem; color: var(--muted);">
+            Otomatis ter-reset menjadi Rp 0 setiap tanggal 1 jam 00:01
+          </div>
+        </div>
+        <div class="input-group">
+          <input type="number" id="monthly-budget-input" min="0" step="100" placeholder="Nominal uang bulanan (Rp)" />
+          <button type="button" class="btn btn-primary" id="btn-save-budget">Simpan Uang Bulanan</button>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom: 12px;">Input Pengeluaran Harian (Rupiah)</h3>
+      <div class="items-grid" id="items-container"></div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="btn-save-daily">Simpan Pengeluaran Tanggal Ini</button>
+        <button type="button" class="btn btn-secondary" id="btn-clear-daily">Kosongkan Form Tanggal Ini</button>
+      </div>
+      <div class="status-msg" id="status-msg"></div>
+    </section>
+
+    <!-- PANEL 2: REKAPAN BULANAN & GRAFIK -->
+    <section id="panel-rekapan" class="panel">
+      <div class="toolbar">
+        <label for="recap-month">Pilih Bulan Rekapan:</label>
+        <input type="month" id="recap-month" />
+        <label for="chart-type">Tampilan Grafik:</label>
+        <select id="chart-type">
+          <option value="pie">Grafik Bulat (Pie)</option>
+          <option value="bar">Grafik Batang (Bar)</option>
+        </select>
+      </div>
+
+      <div class="recap-summary">
+        <div class="recap-box">
+          <span>Uang Bulanan</span>
+          <strong id="recap-budget" class="text-success">Rp 0</strong>
+        </div>
+        <div class="recap-box">
+          <span>Total Pengeluaran Bulan</span>
+          <strong id="recap-expense" class="text-danger">Rp 0</strong>
+        </div>
+        <div class="recap-box">
+          <span>Sisa Saldo Bulan</span>
+          <strong id="recap-balance">Rp 0</strong>
+        </div>
+      </div>
+
+      <div class="chart-wrapper">
+        <canvas id="expense-chart"></canvas>
+      </div>
+
+      <h3 style="margin-bottom: 8px;">Rincian Per Item Bulan Dipilih</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Item Pengeluaran</th>
+            <th class="num">Total Rupiah</th>
+          </tr>
+        </thead>
+        <tbody id="recap-table-body"></tbody>
+      </table>
+    </section>
+
+    <!-- PANEL 3: ARSIP TANGGAL -->
+    <section id="panel-arsip" class="panel">
+      <h3 style="margin-bottom: 6px;">Daftar Tanggal Tersimpan</h3>
+      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 14px;">
+        Data otomatis dibersihkan jika sudah lebih dari 10 tahun. Klik "Buka" untuk mengedit di menu tanggal.
+      </p>
+      <div class="history-list" id="archive-list"></div>
+    </section>
+  </div>
+
+  <script>
+    const ITEMS = [
+      "solar", "beli ikan tuna", "ikan lainnya", "udang", "cuma", "sayur",
+      "telur", "minyak", "ayam", "pisang", "semangka", "jeruk", "anggur",
+      "lengkeng", "salak", "cabe merah", "cabe hijau", "cabe rawit", "martabak",
+      "minuman", "mie warkop", "cemilan lainnya", "parkir", "bermain", "mainan",
+      "baju", "spp sekolah", "spp les", "spp ngaji", "beli buku", "gaji art",
+      "nafkah", "listrik", "air pdam", "air galon", "alat perkakas", "service ac",
+      "service lainnya", "service mobil", "cuci mobil", "makan diluar"
+    ];
+
+    const STORAGE_KEY = "keuangan_harian_10th_v1";
+    const TEN_YEARS_MS = 10 * 365.25 * 24 * 60 * 60 * 1000;
+
+    let state = {
+      budgets: {}, // { "YYYY-MM": number }
+      daily: {},   // { "YYYY-MM-DD": { [item]: number } }
+      lastResetKey: "" // "YYYY-MM" saat reset tanggal 1 jam 00:01 sudah dijalankan
+    };
+
+    let chartInstance = null;
+
+    const selectedDateEl = document.getElementById("selected-date");
+    const itemsContainerEl = document.getElementById("items-container");
+    const budgetInputEl = document.getElementById("monthly-budget-input");
+    const budgetMonthLabelEl = document.getElementById("budget-month-label");
+    const statusMsgEl = document.getElementById("status-msg");
+    const recapMonthEl = document.getElementById("recap-month");
+    const chartTypeEl = document.getElementById("chart-type");
+
+    function formatRupiah(num) {
+      return "Rp " + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function toDateStr(d) {
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function getMonthKey(dateStr) {
+      return dateStr.slice(0, 7); // YYYY-MM
+    }
+
+    function pruneOldData() {
+      const now = Date.now();
+      for (const dateStr of Object.keys(state.daily)) {
+        const t = new Date(dateStr + "T00:00:00").getTime();
+        if (isNaN(t) || now - t > TEN_YEARS_MS) {
+          delete state.daily[dateStr];
+        }
+      }
+      for (const monthKey of Object.keys(state.budgets)) {
+        const t = new Date(monthKey + "-01T00:00:00").getTime();
+        if (isNaN(t) || now - t > TEN_YEARS_MS) {
+          delete state.budgets[monthKey];
+        }
+      }
+    }
+
+    // Reset uang bulanan otomatis setiap tanggal 1 jam 00:01
+    function checkMonthlyReset() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = now.getDate();
+      const hours = now.getHours();
+      const minutes = now.getMinutes();
+      const currentMonthKey = `${year}-${month}`;
+
+      const afterResetTime = day > 1 || (day === 1 && (hours > 0 || (hours === 0 && minutes >= 1)));
+
+      if (afterResetTime && state.lastResetKey !== currentMonthKey) {
+        if (!(currentMonthKey in state.budgets)) {
+          state.budgets[currentMonthKey] = 0;
+        } else {
+          state.budgets[currentMonthKey] = 0;
+        }
+        state.lastResetKey = currentMonthKey;
+        saveState();
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            budgets: parsed.budgets || {},
+            daily: parsed.daily || {},
+            lastResetKey: parsed.lastResetKey || ""
+          };
+        }
+      } catch (e) {
+        console.error("Gagal memuat data:", e);
+      }
+      pruneOldData();
+      checkMonthlyReset();
+    }
+
+    function saveState() {
+      pruneOldData();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function renderItemInputs() {
+      itemsContainerEl.innerHTML = "";
+      ITEMS.forEach((item, idx) => {
+        const id = `item-${idx}`;
+        const div = document.createElement("div");
+        div.className = "item-field";
+        div.innerHTML = `
+          <label for="${id}">${item}</label>
+          <input type="number" id="${id}" data-item="${item}" min="0" step="100" placeholder="0" />
+        `;
+        itemsContainerEl.appendChild(div);
+      });
+    }
+
+    function getDailyTotal(dateStr) {
+      const dayObj = state.daily[dateStr];
+      if (!dayObj) return 0;
+      return Object.values(dayObj).reduce((sum, val) => sum + (Number(val) || 0), 0);
+    }
+
+    function getMonthlyTotals(monthKey) {
+      const itemTotals = {};
+      ITEMS.forEach((item) => {
+        itemTotals[item] = 0;
+      });
+
+      let totalExpense = 0;
+      for (const [dateStr, dayObj] of Object.entries(state.daily)) {
+        if (dateStr.startsWith(monthKey + "-")) {
+          for (const item of ITEMS) {
+            const val = Number(dayObj[item]) || 0;
+            itemTotals[item] += val;
+            totalExpense += val;
+          }
+        }
+      }
+
+      const budget = Number(state.budgets[monthKey]) || 0;
+      const balance = budget - totalExpense;
+      return { budget, totalExpense, balance, itemTotals };
+    }
+
+    function loadSelectedDateForm() {
+      const dateStr = selectedDateEl.value;
+      const monthKey = getMonthKey(dateStr);
+      const dayObj = state.daily[dateStr] || {};
+
+      budgetMonthLabelEl.textContent = `Uang Bulanan (${monthKey})`;
+      budgetInputEl.value = state.budgets[monthKey] || "";
+
+      const inputs = itemsContainerEl.querySelectorAll("input[data-item]");
+      inputs.forEach((inp) => {
+        const item = inp.dataset.item;
+        inp.value = dayObj[item] ? dayObj[item] : "";
+      });
+    }
+
+    function refreshSummary() {
+      const dateStr = selectedDateEl.value;
+      const monthKey = getMonthKey(dateStr);
+      const { budget, totalExpense, balance } = getMonthlyTotals(monthKey);
+      const dailyTotal = getDailyTotal(dateStr);
+
+      document.getElementById("top-budget").textContent = formatRupiah(budget);
+      document.getElementById("top-expense").textContent = formatRupiah(totalExpense);
+      const topBalEl = document.getElementById("top-balance");
+      topBalEl.textContent = formatRupiah(balance);
+      topBalEl.className = balance < 0 ? "text-danger" : "text-success";
+      document.getElementById("top-daily").textContent = formatRupiah(dailyTotal);
+    }
+
+    function showStatus(text, isError = false) {
+      statusMsgEl.textContent = text;
+      statusMsgEl.style.color = isError ? "var(--danger)" : "var(--success)";
+      setTimeout(() => {
+        if (statusMsgEl.textContent === text) statusMsgEl.textContent = "";
+      }, 3000);
+    }
+
+    function renderRecap() {
+      const monthKey = recapMonthEl.value;
+      if (!monthKey) return;
+
+      const { budget, totalExpense, balance, itemTotals } = getMonthlyTotals(monthKey);
+      document.getElementById("recap-budget").textContent = formatRupiah(budget);
+      document.getElementById("recap-expense").textContent = formatRupiah(totalExpense);
+      const balEl = document.getElementById("recap-balance");
+      balEl.textContent = formatRupiah(balance);
+      balEl.className = balance < 0 ? "text-danger" : "text-success";
+
+      const tbody = document.getElementById("recap-table-body");
+      tbody.innerHTML = "";
+      ITEMS.forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="text-transform: capitalize;">${item}</td>
+          <td class="num">${formatRupiah(itemTotals[item])}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const nonZeroItems = ITEMS.filter((item) => itemTotals[item] > 0);
+      const labels = nonZeroItems.map((item) => item);
+      const values = nonZeroItems.map((item) => itemTotals[item]);
+      const palette = [
+        "#2563eb", "#16a34a", "#dc2626", "#f59e0b", "#8b5cf6",
+        "#06b6d4", "#ec4899", "#84cc16", "#f97316", "#6366f1",
+        "#14b8a6", "#e11d48", "#eab308", "#3b82f6", "#22c55e"
+      ];
+      const colors = labels.map((_, i) => palette[i % palette.length]);
+
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      const ctx = document.getElementById("expense-chart").getContext("2d");
+      const chartType = chartTypeEl.value;
+
+      chartInstance = new Chart(ctx, {
+        type: chartType,
+        data: {
+          labels: labels.length ? labels : ["Belum ada pengeluaran"],
+          datasets: [{
+            label: "Pengeluaran (Rp)",
+            data: values.length ? values : [0],
+            backgroundColor: values.length ? colors : ["#cbd5e1"],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: chartType === "pie",
+              position: "right"
+            }
+          },
+          scales: chartType === "bar" ? {
+            y: {
+              beginAtZero: true
+            }
+          } : {}
+        }
+      });
+    }
+
+    function renderArchive() {
+      const archiveListEl = document.getElementById("archive-list");
+      archiveListEl.innerHTML = "";
+      const dates = Object.keys(state.daily).sort().reverse();
+
+      if (!dates.length) {
+        archiveListEl.innerHTML = `<p style="color: var(--muted);">Belum ada data tanggal tersimpan.</p>`;
+        return;
+      }
+
+      dates.forEach((dStr) => {
+        const total = getDailyTotal(dStr);
+        const chip = document.createElement("div");
+        chip.className = "history-chip";
+        chip.innerHTML = `
+          <div>
+            <strong>${dStr}</strong><br />
+            <span>${formatRupiah(total)}</span>
+          </div>
+          <button type="button" class="btn btn-secondary" data-open-date="${dStr}">Buka</button>
+        `;
+        archiveListEl.appendChild(chip);
+      });
+
+      archiveListEl.querySelectorAll("button[data-open-date]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedDateEl.value = btn.dataset.openDate;
+          loadSelectedDateForm();
+          refreshSummary();
+          switchTab("harian");
+        });
+      });
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".panel").forEach((p) => {
+        p.classList.toggle("active", p.id === `panel-${tabName}`);
+      });
+      if (tabName === "rekapan") {
+        recapMonthEl.value = getMonthKey(selectedDateEl.value);
+        renderRecap();
+      } else if (tabName === "arsip") {
+        renderArchive();
+      }
+    }
+
+    // Event Listeners
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    selectedDateEl.addEventListener("change", () => {
+      loadSelectedDateForm();
+      refreshSummary();
+    });
+
+    document.getElementById("btn-today").addEventListener("click", () => {
+      selectedDateEl.value = toDateStr(new Date());
+      loadSelectedDateForm();
+      refreshSummary();
+    });
+
+    document.getElementById("btn-save-budget").addEventListener("click", () => {
+      const monthKey = getMonthKey(selectedDateEl.value);
+      const val = Math.max(0, Number(budgetInputEl.value) || 0);
+      state.budgets[monthKey] = val;
+      saveState();
+      refreshSummary();
+      showStatus(`Uang bulanan ${monthKey} disimpan: ${formatRupiah(val)}`);
+    });
+
+    document.getElementById("btn-save-daily").addEventListener("click", () => {
+      const dateStr = selectedDateEl.value;
+      const dayData = {};
+      let hasValue = false;
+
+      itemsContainerEl.querySelectorAll("input[data-item]").forEach((inp) => {
+        const val = Math.max(0, Number(inp.value) || 0);
+        if (val > 0) {
+          dayData[inp.dataset.item] = val;
+          hasValue = true;
+        }
+      });
+
+      if (hasValue) {
+        state.daily[dateStr] = dayData;
+      } else {
+        delete state.daily[dateStr];
+      }
+
+      saveState();
+      refreshSummary();
+      showStatus(`Pengeluaran tanggal ${dateStr} berhasil disimpan.`);
+    });
+
+    document.getElementById("btn-clear-daily").addEventListener("click", () => {
+      itemsContainerEl.querySelectorAll("input[data-item]").forEach((inp) => {
+        inp.value = "";
+      });
+      showStatus("Kolom form dikosongkan (belum disimpan sampai klik Simpan).");
+    });
+
+    recapMonthEl.addEventListener("change", renderRecap);
+    chartTypeEl.addEventListener("change", renderRecap);
+
+    // Inisialisasi
+    renderItemInputs();
+    loadState();
+    const todayStr = toDateStr(new Date());
+    selectedDateEl.value = todayStr;
+    recapMonthEl.value = getMonthKey(todayStr);
+    loadSelectedDateForm();
+    refreshSummary();
+
+    // Cek berkala setiap 30 detik untuk auto-reset tanggal 1 jam 00:01
+    setInterval(() => {
+      const prevKey = state.lastResetKey;
+      checkMonthlyReset();
+      if (state.lastResetKey !== prevKey) {
+        loadSelectedDateForm();
+        refreshSummary();
+        if (document.getElementById("panel-rekapan").classList.contains("active")) {
+          renderRecap();
+        }
+      }
+    }, 30000);
+  </script>
+</body>
+</html>
